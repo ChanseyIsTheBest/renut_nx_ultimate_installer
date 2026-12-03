@@ -114,11 +114,16 @@ The example in this repository is Beautiful Katamari, the base's own game: the b
 5. **The tools**: when the port's shader tools differ from the base's, copy them in with
    `python tools/sync_from_base.py --base <port root>`, and rebuild `wasm/renut_hlsl` and `wasm/uam` from the port
    (`BANJO_NX=<port root> bash wasm/src/translator/build_wasm_translator.sh`, the same for
-   `wasm/src/uam/build_wasm_uam.sh`; Emscripten 6.0.11, the emsdk named in the scripts).
+   `wasm/src/uam/build_wasm_uam.sh`; Emscripten 6.0.11, the emsdk named in the scripts). Then check the rebuilt uam
+   against the PC tool built from the same tree (the base's `tools/deko3d_build_tools.sh`):
+   `node test/uam_node.mjs <uam.exe> [ps_*.glsl vs_*.glsl ...]` compiles each shader with both and needs the same
+   DKSH bytes (with no files, built-in shaders, among them the base's port 521 chains).
 
 The NRO reads a `deko3d_glsl.bin` only with its own tag (`kInstalledTag` in the base's `banjo_renut_deko3d.cpp`,
 `INSTALLED_TAG` in `lib/package.js`), and a DKSH cache only with its compiler's tag (`CACHE_TAG` in `lib/variants.js`):
-change both sides together.
+change both sides together. Since the base's port 521 (uam patch 9, 2026-12-03) the DKSH tag is `uam110-sw8-bnx5`: a
+release's NRO must come from a base with port 521, or it reads none of the caches this page makes and compiles every
+variant on the console (Katamari's example NRO in `release/` is 1.0.2's, tagged bnx4, until it is rebuilt).
 
 ## Shader coverage and compression (from ssasr-nx-installer)
 
