@@ -7,6 +7,7 @@
 import { listXiso } from './lib/xiso.js';
 import { checkGameFiles, describeProblems, optionalPaths } from './lib/game_check.js';
 import { checkUpdate, updateFromPackage } from './lib/update.js';
+import { prepareLsfg } from './lib/lsfg.js';  // 2026-12-11 (pgr4-nx hand-off 6): LSFG's shaders
 
 const $ = (id) => document.getElementById(id);
 const folderInput = $('folder'), isoInput = $('iso'), chosen = $('chosen'), detected = $('detected');
@@ -22,6 +23,10 @@ let entries = null;
 let dlc = [];  // [{ path (under dlc/), size, file }]
 let update = null;  // blur-nx (2026-11-18): the title update when game.json names one: [{ path (in the update), size, file }]
 let busy = false;
+// 2026-12-11 (pgr4-nx hand-off 6): LSFG's shader cache, made from the player's Lossless.dll: [{ path, data }] or null;
+// lsfgBusy while it is being made
+let lsfgFiles = null;
+let lsfgBusy = false;
 let downloadFrame = null;
 
 // the texts of game.json (trusted: the port's own file, as the page's HTML is)
@@ -31,6 +36,7 @@ game.then((g) => {
   for (const el of document.querySelectorAll('[data-text]')) el.innerHTML = g.texts?.[el.dataset.text] || '';
   if ($('dlc-step')) $('dlc-step').hidden = !g.dlc;  // a port's page may leave the DLC step out (blur-nx-installer)
   $('update-step').hidden = !g.update;
+  $('lsfg-step').hidden = !g.lsfg;  // 2026-12-11: a port built with LSFG (the base's deko3d builds are)
   for (const el of document.querySelectorAll('[data-update]')) el.textContent = g.update?.[el.dataset.update] || '';
   // the steps' numbers, over the ones this game shows
   let n = 0;
@@ -98,7 +104,7 @@ let needsUpdate = false;
 game.then((g) => { needsUpdate = !!g.update; updateCreate(); });
 
 function updateCreate() {
-  create.disabled = busy || !entries || (needsUpdate && !update);
+  create.disabled = busy || lsfgBusy || !entries || (needsUpdate && !update);
 }
 
 // list: [{ path (in the game), size, file, offset (in a disc image) }]
@@ -291,6 +297,44 @@ isoInput.addEventListener('change', async (event) => {
   }
 });
 
+// 2026-12-11 (pgr4-nx hand-off 6; blacklight_reswitch's installer): the player's Lossless.dll, made into LSFG's shader
+// cache here (lib/lsfg.js: Performance, then Quality); the cache goes into the zip, the DLL nowhere.
+const lsfgState = $('lsfg-state'), lsfgRemove = $('lsfg-remove');
+function showLsfg(state, text) {
+  lsfgState.className = `chosen ${state}`;
+  lsfgState.textContent = text;
+  lsfgRemove.hidden = !lsfgFiles;
+}
+$('dll').addEventListener('change', async (event) => {
+  const [file] = event.target.files;
+  event.target.value = '';
+  if (!file || lsfgBusy) return;
+  lsfgFiles = null;
+  lsfgBusy = true;
+  updateCreate();
+  const began = performance.now();
+  showLsfg('', 'Making the Performance shaders...');
+  try {
+    const files = await prepareLsfg(file, (mode) =>
+      showLsfg('', `Making the ${mode === 'performance' ? 'Performance' : 'Quality'} shaders...`));
+    lsfgFiles = files;
+    const bytes = files.reduce((n, f) => n + f.data.length, 0);
+    showLsfg('good', `Added: ${files.length} shaders, ${(bytes / 1024).toFixed(0)} KB, made in ` +
+             `${Math.round((performance.now() - began) / 1000)} s. They go to switch/${(await game).package}/lsfg/.`);
+  } catch (error) {
+    const known = { notDll: `${file.name} is not a Windows DLL: choose Lossless.dll itself.`,
+                    missing: 'The shader maker (wasm/lsfgprep-bundle.js) could not be loaded.' };
+    showLsfg('bad', known[error.message] || `Could not make the shaders from ${file.name}: ${error.message}`);
+  } finally {
+    lsfgBusy = false;
+    updateCreate();
+  }
+});
+lsfgRemove.addEventListener('click', () => {
+  lsfgFiles = null;
+  showLsfg('', 'Not added: the package has no frame generation shaders.');
+});
+
 // The zip is served by sw.js as a normal browser download, streamed while it is being made.
 async function downloadHelper() {
   if (!('serviceWorker' in navigator)) throw new Error('this browser cannot stream a download (no service workers)');
@@ -366,6 +410,6 @@ create.addEventListener('click', async () => {
   const options = { movies: !!$('movies')?.checked, audio: !!$('audio')?.checked,
                     leave_out: $('leave-out') ? $('leave-out').checked : true,
                     coverage: document.querySelector('input[name="coverage"]:checked')?.value };
-  worker.postMessage({ entries, dlc, update: update || [], compile: compileBox.checked, options, port: channel.port1 },
-                     [channel.port1]);
+  worker.postMessage({ entries, dlc, update: update || [], compile: compileBox.checked, options, lsfg: lsfgFiles || [],
+                       port: channel.port1 }, [channel.port1]);
 });

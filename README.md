@@ -44,6 +44,12 @@ The example in this repository is Beautiful Katamari, the base's own game: the b
    sound that cannot be played this way (more than one stream, another rate) or is not smaller stays XMA, and its file
    is packed as any other. Beautiful Katamari's `game.json` is the example.
 
+   **LSFG frame generation** (2026-12-11, pgr4-nx hand-off 6; base port 731): `"lsfg": true` shows the optional "Add frame
+   generation" step. The player picks their own `Lossless.dll` (Lossless Scaling, from their PC); `lib/lsfg.js` runs
+   blacklight_reswitch's preparer (`wasm/lsfgprep-bundle.js`) in a worker and the Performance and Quality caches
+   (26 + 26 `.dksh`, about 0.5 MB, about 20 s) go into the zip under `switch/<package>/lsfg/Cache/`, where the base's
+   `lsfg_present.cpp` reads them. The DLL never leaves the browser and never goes in the zip. `false` hides the step
+   (a port built without LSFG).
    **A port of a title update's code** (blur-nx-installer, 2026-11-18) sets `"update": { "title": "title update 2" }`
    and a `texts.update` note. The page then asks for that update too: the Xbox 360 package the player has (a LIVE,
    PIRS or CON file, read in the browser by `lib/stfs.js`), the folder that holds it, or the folder it was extracted to.
