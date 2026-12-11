@@ -320,7 +320,7 @@ $('dll').addEventListener('change', async (event) => {
     lsfgFiles = files;
     const bytes = files.reduce((n, f) => n + f.data.length, 0);
     showLsfg('good', `Added: ${files.length} shaders, ${(bytes / 1024).toFixed(0)} KB, made in ` +
-             `${Math.round((performance.now() - began) / 1000)} s. They go to config/lsfg/ on the SD card, which every ` +
+             `${Math.round((performance.now() - began) / 1000)} s. They go to config/lsfg/Cache/Deko3D/ on the SD card, which every ` +
              `port and emulator with LSFG reads: one copy is enough.`);
   } catch (error) {
     const known = { notDll: `${file.name} is not a Windows DLL: choose Lossless.dll itself.`,
