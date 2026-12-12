@@ -1,13 +1,15 @@
 #!/usr/bin/env bash
 # Builds wasm/uam.mjs + uam.wasm: banjo-nx's uam (app/thirdparty/uam) with Emscripten, for the page's compile workers.
-#   BANJO_NX   the banjo-nx checkout                      (default: ../banjo-nx next to the installer)
+#   BANJO_NX   the base (or a port) whose app/thirdparty/uam is built (default: ../base next to the installer)
 #   EMSDK      an emsdk folder with Emscripten 6.0.11     (default: D:/sonic adventure 2/_tools/emsdk)
 #   CMAKE_BIN  folder with cmake and ninja                (default: Visual Studio 18 Build Tools' copies)
 #   OUT        output folder                              (default: the installer's wasm/)
+#   EM_CACHE   Emscripten's cache: point it at a copy when the emsdk is another port's folder, so that folder is
+#              only read (2026-12-12: D:/renut-ultimate/out/em_cache, a copy of the sa2 emsdk's cache)
 set -eu
 HERE=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 INSTALLER=$(cd "$HERE/../../.." && pwd)
-BANJO_NX=${BANJO_NX:-$INSTALLER/../banjo-nx}
+BANJO_NX=${BANJO_NX:-$INSTALLER/../base}
 BANJO_NX=$(cd "$BANJO_NX" && pwd)
 OUT=${OUT:-$INSTALLER/wasm}
 BUILD=${BUILD:-$INSTALLER/wasm/src/uam/build}

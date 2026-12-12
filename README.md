@@ -128,10 +128,12 @@ The example in this repository is Beautiful Katamari, the base's own game: the b
 
 The NRO reads a `deko3d_glsl.bin` only with its own tag (`kInstalledTag` in the base's `banjo_renut_deko3d.cpp`,
 `INSTALLED_TAG` in `lib/package.js`), and a DKSH cache only with its compiler's tag (`CACHE_TAG` in `lib/variants.js`):
-change both sides together. Since the base's port 535 (uam patch 10, 2026-12-03; port 521's patch 9 made it bnx5) the
-DKSH tag is `uam110-sw8-bnx6`: a release's NRO must come from a base with port 535, or it reads none of the caches this
-page makes and compiles every variant on the console (Katamari's example NRO in `release/` is 1.0.2's, tagged bnx4,
-until it is rebuilt).
+change both sides together. Since the base's port 612 (uam patch 14, 2026-12-09: every float multiply in the Xenos'
+rule; port 521's patch 9 made it bnx5, port 535's patch 10 bnx6) the DKSH tag is `uam110-sw8-bnx7`, and `wasm/uam` is
+built from the base's uam with that patch: a release's NRO must come from a base with port 612, or it reads none of the
+caches this page makes and compiles every variant on the console (Katamari's example NRO in `release/` is 1.0.2's,
+tagged bnx4, until it is rebuilt). A port whose installer was copied from this template before 2026-12-12 has the bnx6
+`wasm/uam.mjs` / `uam.wasm` and `CACHE_TAG`: take all three from here.
 
 ## Shader coverage and compression (from ssasr-nx-installer)
 
